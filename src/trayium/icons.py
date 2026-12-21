@@ -14,6 +14,7 @@ import threading
 import time
 from pathlib import Path
 
+from iumkit.launch import helper_command
 from PySide6.QtCore import Property, QAbstractListModel, QByteArray, QModelIndex, QObject, Qt, QTimer, Signal, Slot
 
 log = logging.getLogger("trayium")
@@ -29,7 +30,7 @@ class HelperProcess:
     """The helper as a process. `lines` is called with every line it writes, on the reading thread."""
 
     def __init__(self, lines, log_file: Path | None = None, tray_class: str = "") -> None:
-        command = [sys.executable, "--tray-helper"] if getattr(sys, "frozen", False) else [sys.executable, "-I", str(HELPER)]
+        command = helper_command(HELPER)
         if log_file:
             command += ["--log", str(log_file)]
         if tray_class:

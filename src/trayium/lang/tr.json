@@ -10,5 +10,11 @@
   "cancel": "Vazgeç",
   "close_program": "Kapat",
   "ok": "Tamam",
-  "tray_open": "Aç"
+  "tray_open": "Aç",
+  "icon_size": "Boyut",
+  "size_small": "Küçük",
+  "size_normal": "Normal",
+  "size_large": "Büyük",
+  "middle_close": "Orta tık programı kapatsın",
+  "middle_close_hint": "Önce sorar."
 }

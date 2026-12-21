@@ -12,7 +12,7 @@ from PySide6.QtGui import QCursor, QGuiApplication
 from .icons import HelperProcess, Tray
 
 HERE = Path(__file__).resolve().parent
-WIDTH, HEIGHT = 300, 470  # room for the card of five columns, its question and the name under the lowest icon
+WIDTH, HEIGHT = 340, 470  # room for the card of five columns, its question and the name under the lowest icon
 
 
 def place(anchor: QRect, screen: QRect) -> tuple[QRect, dict]:
@@ -24,7 +24,7 @@ def place(anchor: QRect, screen: QRect) -> tuple[QRect, dict]:
 
 
 class Trayium(Module):
-    defaults: ClassVar[dict] = {"shortcut": "ctrl+alt+u", "order": []}
+    defaults: ClassVar[dict] = {"shortcut": "ctrl+alt+u", "order": [], "size": "normal", "middle_close": True}
 
     def __init__(self, qt, manifest=None, folder=HERE, host=None, start=HelperProcess, tray_class: str = "") -> None:
         super().__init__(qt, manifest or Manifest.load(HERE / "module.json"), folder, host=host)

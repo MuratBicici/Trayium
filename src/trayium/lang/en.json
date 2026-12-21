@@ -10,5 +10,11 @@
   "cancel": "Cancel",
   "close_program": "Close",
   "ok": "OK",
-  "tray_open": "Open"
+  "tray_open": "Open",
+  "icon_size": "Size",
+  "size_small": "Small",
+  "size_normal": "Normal",
+  "size_large": "Large",
+  "middle_close": "Middle click closes the program",
+  "middle_close_hint": "It asks first."
 }

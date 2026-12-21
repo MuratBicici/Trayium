@@ -243,7 +243,7 @@ def test_every_text_exists_in_every_language():
     for qml in (HERE / "qml").glob("*.qml"):
         text = qml.read_text(encoding="utf-8")
         used |= {k for k in keys if f"t.{k}" in text}
-    assert used >= keys - {"_name", "tray_open"}
+    assert used >= keys - {"_name", "tray_open", "size_small", "size_normal", "size_large"}  # the sizes: "size_" + the choice
 
 
 def test_manifest():

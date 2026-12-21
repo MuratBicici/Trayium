@@ -9,7 +9,7 @@ Item {
     readonly property var c: theme.colors
     readonly property int count: icons.count
     readonly property int columns: Math.max(3, Math.min(5, count))
-    readonly property real cell: 46
+    readonly property real cell: ({ small: 38, large: 56 })[settings.values.size] || 46
     property bool fromBottom: false
     property real pointX: width / 2           // under the button: the card grows from there
     property string panel: ""                 // "" or "settings"
@@ -65,9 +65,9 @@ Item {
         id: card
         objectName: "card"
         // The question grows with the card; if both had their own animation, the text would show first
-        property real gridHeight: root.panel ? options.height + 20 : (root.count ? Math.ceil(root.count / root.columns) * root.cell + 20 : 60) + head.height
+        property real gridHeight: root.panel ? Math.min(root.height - 16, options.wanted + 20) : (root.count ? Math.ceil(root.count / root.columns) * root.cell + 20 : 60) + head.height
         Behavior on gridHeight { enabled: root.arrival === 1; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
-        width: root.panel ? 280 : root.columns * root.cell + 20
+        width: root.panel ? 320 : root.columns * root.cell + 20
         Behavior on width { enabled: root.arrival === 1; NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
         height: gridHeight + (root.panel ? 0 : question.height)
         x: Math.max(8, Math.min(root.width - width - 8, root.pointX - width / 2))
@@ -144,7 +144,7 @@ Item {
                         Behavior on radius { NumberAnimation { duration: 180 } }
                     }
                     Image {
-                        anchors.centerIn: parent; width: 22; height: 22
+                        anchors.centerIn: parent; width: Math.round(root.cell * 0.48); height: width
                         source: icon.image; fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true
                         scale: (0.5 + 0.5 * icon.arrived) * (icon.lifted ? 1.25 : mouse.pressed ? 0.86 : icon.hovered ? 1.12 : 1)
                         Behavior on scale { enabled: root.arrival === 1; NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
@@ -177,7 +177,7 @@ Item {
                         onClicked: e => {
                             if (moved) return
                             if (e.button === Qt.MiddleButton) {
-                                if (icon.closable) { root.notClosed = ""; root.askedName = icon.name; root.askedWay = tray.way(icon.key); root.asked = icon.key }
+                                if (icon.closable && settings.values.middle_close) { root.notClosed = ""; root.askedName = icon.name; root.askedWay = tray.way(icon.key); root.asked = icon.key }
                                 return
                             }
                             root.asked = ""
@@ -222,17 +222,18 @@ Item {
         }
 
         // --- SETTINGS ---
-        Column {
+        SettingsPage {
             id: options
-            x: 14; y: 10; width: parent.width - 28; spacing: 14
+            objectName: "settingsPage"
+            x: 14; y: 10; width: parent.width - 28; height: parent.height - 20; titleSize: 18; spacing: 12; settingsCorner: 14
             opacity: root.panel ? 1 : 0; visible: opacity > 0
             Behavior on opacity { NumberAnimation { duration: 160 } }
-            Item {
-                width: parent.width; height: 32
-                Pill { objectName: "backButton"; icon: "back"; implicitHeight: 32; onClicked: { root.panel = ""; root.forceActiveFocus() } }
-                Label { x: 44; anchors.verticalCenter: parent.verticalCenter; text: root.t.settings; font { pixelSize: 18; weight: Font.Bold } }
+            onBack: { root.panel = ""; root.forceActiveFocus() }
+            SettingsGroup {
+                title: root.t.title
+                SettingChoice { key: "size"; text: root.t.icon_size; options: ["small", "normal", "large"].map(k => ({ id: k, name: root.t["size_" + k] })) }
+                SettingSwitch { key: "middle_close"; text: root.t.middle_close; hint: root.t.middle_close_hint }
             }
-            GeneralSettings { width: parent.width }
         }
     }
 
