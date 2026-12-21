@@ -1,0 +1,14 @@
+{
+  "_name": "English",
+  "title": "Tray",
+  "collecting": "Collecting the icons…",
+  "rival": "{name} holds the tray, so the icons do not come here.",
+  "close_ask": "Close {name}?",
+  "not_closed": "{name} did not close",
+  "runs_as_admin": "It runs as administrator.\nWindows will ask for your permission.",
+  "runs_as_service": "It runs as a Windows service.\nWindows will ask for your permission.",
+  "cancel": "Cancel",
+  "close_program": "Close",
+  "ok": "OK",
+  "tray_open": "Open"
+}

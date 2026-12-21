@@ -1,0 +1,14 @@
+{
+  "_name": "Türkçe",
+  "title": "Tepsi",
+  "collecting": "Simgeler toplanıyor…",
+  "rival": "Tepsiyi {name} tutuyor, simgeler buraya gelmiyor.",
+  "close_ask": "{name} kapatılsın mı?",
+  "not_closed": "{name} kapanmadı",
+  "runs_as_admin": "Yönetici olarak çalışıyor.\nWindows senden izin isteyecek.",
+  "runs_as_service": "Windows hizmeti olarak çalışıyor.\nWindows senden izin isteyecek.",
+  "cancel": "Vazgeç",
+  "close_program": "Kapat",
+  "ok": "Tamam",
+  "tray_open": "Aç"
+}

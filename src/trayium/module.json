@@ -1,0 +1,11 @@
+{
+  "id": "trayium",
+  "name": "Trayium",
+  "version": "0.1.0",
+  "engine": "0.2.1",
+  "icon": "icon.png",
+  "summary": { "en": "The notification area's icons, for a desktop without the Windows taskbar", "tr": "Windows görev çubuğu olmadan da bildirim alanının simgeleri" },
+  "commands": ["show", "here", "settings"],
+  "entry": "trayium.main:Trayium",
+  "bar": [{ "id": "button", "qml": "qml/BarButton.qml", "capsule": "right", "order": 10 }]
+}
