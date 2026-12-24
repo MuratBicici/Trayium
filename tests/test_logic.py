@@ -254,3 +254,36 @@ def test_manifest():
 
 def test_pointers_are_64_bit():
     assert ctypes.sizeof(ctypes.c_void_p) == 8
+
+
+def test_a_white_icon_is_seen_on_a_light_card_too():
+    from PySide6.QtCore import QBuffer, QByteArray, QRect
+    from PySide6.QtGui import QColor, QImage, QPainter
+
+    from trayium.icons import seen_on_both
+
+    def icon(color, spot=None, at=(5, 5, 6, 6)):
+        picture = QImage(16, 16, QImage.Format.Format_ARGB32)
+        picture.fill(0)
+        painter = QPainter(picture)
+        painter.fillRect(QRect(3, 3, 10, 10), QColor(color))
+        if spot:
+            painter.fillRect(QRect(*at), QColor(spot))
+        painter.end()
+        room = QBuffer()
+        room.open(QBuffer.OpenModeFlag.WriteOnly)
+        picture.save(room, "PNG")
+        return "data:image/png;base64," + bytes(room.data().toBase64()).decode()
+
+    def middle(image, x=8, y=8):
+        picture = QImage.fromData(QByteArray.fromBase64(image.partition(",")[2].encode()))
+        return picture.pixelColor(x, y).name(), picture.pixelColor(0, 0).alpha()
+
+    tone, turned = seen_on_both(icon("#ffffff"))
+    assert tone == "white" and middle(turned) == ("#000000", 0)  # what was empty stays empty
+    tone, turned = seen_on_both(icon("#101010"))
+    assert tone == "black" and middle(turned) == ("#efefef", 0)
+    tone, turned = seen_on_both(icon("#ffffff", "#e03020", (9, 9, 5, 5)))  # with a red mark in its corner
+    assert tone == "white" and middle(turned, 5, 5)[0] == "#000000" and middle(turned, 11, 11)[0] == "#e03020"
+    for other in (icon("#2060ff", "#ffffff"), icon("#e03020"), icon("#ffffff", "#000000"), icon("#ffffff", "#2060ff", (4, 4, 8, 8)), "data:image/png;base64,", ""):
+        assert seen_on_both(other) == ("", "")

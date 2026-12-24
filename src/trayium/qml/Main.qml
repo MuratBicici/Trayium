@@ -116,6 +116,8 @@ Item {
                     required property string tip
                     required property string image
                     required property bool closable
+                    required property string tone         // a plain white or black icon: turned round where it could not be seen
+                    required property string turned
                     readonly property int place: { const i = root.order.indexOf(key); return i < 0 ? index : i }
                     readonly property bool lifted: root.dragged === key
                     readonly property bool hovered: root.hovered === key && !root.dragged
@@ -145,7 +147,7 @@ Item {
                     }
                     Crisp {
                         anchors.centerIn: parent; size: Math.round(root.cell * 0.48)
-                        source: icon.image; fillMode: Image.PreserveAspectFit
+                        source: icon.tone === (theme.light ? "white" : "black") ? icon.turned : icon.image; fillMode: Image.PreserveAspectFit
                         scale: (0.5 + 0.5 * icon.arrived) * (icon.lifted ? 1.25 : mouse.pressed ? 0.86 : icon.hovered ? 1.12 : 1)
                         Behavior on scale { enabled: root.arrival === 1; NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
                     }

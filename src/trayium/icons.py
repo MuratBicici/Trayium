@@ -12,10 +12,12 @@ import subprocess
 import sys
 import threading
 import time
+from functools import lru_cache
 from pathlib import Path
 
 from iumkit.launch import helper_command
-from PySide6.QtCore import Property, QAbstractListModel, QByteArray, QModelIndex, QObject, Qt, QTimer, Signal, Slot
+from PySide6.QtCore import Property, QAbstractListModel, QBuffer, QByteArray, QModelIndex, QObject, Qt, QTimer, Signal, Slot
+from PySide6.QtGui import QImage
 
 log = logging.getLogger("trayium")
 WINDOWS = sys.platform == "win32"
@@ -65,6 +67,7 @@ class HelperProcess:
             self._process.wait(3)
         except subprocess.TimeoutExpired:
             self._process.kill()
+        self._thread.join(2)  # its last word is said while there is still somebody to hear it
 
 
 _NAMES: dict[str, str] = {}
@@ -115,10 +118,44 @@ def service_of(pid: int, processes: dict, services: dict) -> str:
     return ""
 
 
+COLOURED = 24  # how far apart red, green and blue are before a dot counts as coloured
+
+
+@lru_cache(maxsize=128)
+def seen_on_both(image: str) -> tuple[str, str]:
+    """Windows' own icons and many others are plain white, for a dark taskbar, or plain black, for a light one: on the other ground
+    nobody sees them. Told for such an icon: "white" or "black", and the same picture turned round, only a coloured mark on it (a red
+    dot, a green tick) stays as it is. Any other: ("", "")."""
+    picture = QImage.fromData(QByteArray.fromBase64(image.partition(",")[2].encode())).convertToFormat(QImage.Format.Format_RGBA8888)
+    if picture.isNull():
+        return "", ""
+    wide, tall = picture.width(), picture.height()
+    data = bytearray(picture.constBits())  # four bytes a dot, so no row is padded
+    dots = {i // 4: data[i : i + 3] for i in range(0, len(data), 4) if data[i + 3] > 40}
+    plain = {i for i, d in dots.items() if max(d) - min(d) <= COLOURED}
+    if len(plain) < len(dots) * 0.65 or not plain:
+        return "", ""
+    # Its rim decides whether it is seen, not what lies inside
+    rim = [i for i in dots if i % wide in (0, wide - 1) or i // wide in (0, tall - 1) or not {i - 1, i + 1, i - wide, i + wide} <= dots.keys()]
+    if sum(i in plain for i in rim) < len(rim) * 0.6:
+        return "", ""
+    tone = "white" if sum(min(dots[i]) < 110 for i in plain) <= len(plain) * 0.12 else "black" if sum(max(dots[i]) > 110 for i in plain) <= len(plain) * 0.12 else ""
+    if not tone:
+        return "", ""
+    for i in range(0, len(data), 4):
+        r, g, b = data[i : i + 3]
+        turned = max(0.0, min(1.0, 1 - (max(r, g, b) - min(r, g, b) - COLOURED) / 100))  # softly, where a mark's edge mixes with the white
+        data[i : i + 3] = bytes(round(v + (255 - 2 * v) * turned) for v in (r, g, b))
+    room = QBuffer()
+    room.open(QBuffer.OpenModeFlag.WriteOnly)
+    QImage(bytes(data), wide, tall, wide * 4, QImage.Format.Format_RGBA8888).save(room, "PNG")
+    return tone, "data:image/png;base64," + bytes(room.data().toBase64()).decode()
+
+
 class Icons(QAbstractListModel):
     """The icons in the order they came. Where each is shown is in `order` (keys), so moving one does not rebuild the list."""
 
-    ROLES = ("key", "name", "tip", "image", "closable")
+    ROLES = ("key", "name", "tip", "image", "closable", "tone", "turned")
 
     def __init__(self) -> None:
         super().__init__()
@@ -239,7 +276,8 @@ class Tray(QObject):
             key = f"{root}#{seen[root]}"
             by_key[key] = icon
             name = program_name(icon["exe"])
-            rows.append({"key": key, "name": name, "tip": icon["tip"].strip() or name, "image": icon["image"],
+            tone, turned = seen_on_both(icon["image"])
+            rows.append({"key": key, "tone": tone, "turned": turned, "name": name, "tip": icon["tip"].strip() or name, "image": icon["image"],
                          "closable": file_name(icon["exe"]) not in NOT_CLOSED and icon.get("pid") != own})
         self._by_key = by_key
         self.model.apply(rows)

@@ -1,6 +1,6 @@
-; iscc /DVersion=0.2.2 packaging\trayium.iss   (after PyInstaller)
+; iscc /DVersion=0.2.3 packaging\trayium.iss   (after PyInstaller)
 #ifndef Version
-  #define Version "0.2.2"
+  #define Version "0.2.3"
 #endif
 
 [Setup]
