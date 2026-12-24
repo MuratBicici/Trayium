@@ -3,6 +3,7 @@
 This test gives the helper an icon the way programs do, sees it arrive in the list, clicks it and takes it away. Nothing is shown on the screen.
 """
 
+import base64
 import ctypes
 import sys
 import time
@@ -10,6 +11,7 @@ from ctypes import wintypes as w
 
 import pytest
 from PySide6.QtCore import QCoreApplication
+from PySide6.QtGui import QImage
 
 from trayium import helper
 from trayium.icons import Tray
@@ -143,3 +145,19 @@ def helper_process(lines):
     from trayium.icons import HelperProcess
 
     return HelperProcess(lines, None, TEST_CLASS + "2")
+
+
+def test_an_icon_of_two_colours_is_seen():
+    u = ctypes.WinDLL("user32")
+    u.CreateIcon.restype, u.CreateIcon.argtypes = w.HICON, [w.HINSTANCE, ctypes.c_int, ctypes.c_int, ctypes.c_byte, ctypes.c_byte, ctypes.c_char_p, ctypes.c_char_p]
+    u.DestroyIcon.argtypes = [w.HICON]
+    # On every row: 4 dots black, 4 white, 4 turned over, 4 where the screen stays
+    icon = u.CreateIcon(None, 16, 16, 1, 1, bytes([0b00000000, 0b11111111] * 16), bytes([0b00001111, 0b11110000] * 16))
+    try:
+        found = helper.Helper(TEST_CLASS).image(icon)
+    finally:
+        u.DestroyIcon(icon)
+    picture = QImage.fromData(base64.b64decode(found.split(",")[1]))
+    assert (picture.width(), picture.height()) == (16, 16)
+    assert [picture.pixelColor(x, 8).getRgb() for x in (1, 5, 9)] == [(0, 0, 0, 255), (255, 255, 255, 255), (255, 255, 255, 255)]
+    assert picture.pixelColor(13, 8).alpha() == 0

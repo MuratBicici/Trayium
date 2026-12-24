@@ -101,6 +101,16 @@ def png(width: int, height: int, bgra: bytes, mask: bytes | None = None) -> byte
     return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(rows, 6)) + chunk(b"IEND", b"")
 
 
+def two_colours(both: bytes) -> bytes:
+    """An icon of one bit a pixel: the upper half says where the screen stays, the lower half what is turned over there. As BGRA."""
+    half = len(both) // 2
+    keep, turn = both[0:half:4], both[half::4]
+    out = bytearray(half)
+    out[0::4] = out[1::4] = out[2::4] = bytes(255 if t else 0 for t in turn)  # turned over on a dark bar: light
+    out[3::4] = bytes(0 if k and not t else 255 for k, t in zip(keep, turn, strict=True))
+    return bytes(out)
+
+
 class Book:
     """The icons the programs have given. Turns add, modify and delete messages into a list, and the list's changes into lines."""
 
@@ -280,7 +290,8 @@ class Helper:
         dc = self.u.GetDC(None)
         try:
             bitmap = self.Bitmap()
-            if not info.color or not self.g.GetObjectW(info.color, ctypes.sizeof(bitmap), ctypes.byref(bitmap)) or not (0 < bitmap.width <= 256 and 0 < bitmap.height <= 256):
+            drawn = info.color or info.mask  # without a picture in colour the mask holds both
+            if not drawn or not self.g.GetObjectW(drawn, ctypes.sizeof(bitmap), ctypes.byref(bitmap)) or not (0 < bitmap.width <= 256 and 0 < bitmap.height <= 512):
                 return ""
             width, height = bitmap.width, bitmap.height
 
@@ -289,9 +300,11 @@ class Helper:
                 buffer = ctypes.create_string_buffer(width * height * 4)
                 return buffer.raw if self.g.GetDIBits(dc, handle, 0, height, buffer, ctypes.create_string_buffer(header), 0) else b""
 
-            color = pixels(info.color)
-            if not color:
+            color = pixels(drawn)
+            if not color or not info.color and not any((color := two_colours(color))[3::4]):
                 return ""
+            if not info.color:
+                return "data:image/png;base64," + base64.b64encode(png(width, height // 2, color)).decode()
             mask = pixels(info.mask) if info.mask and not any(color[3::4]) else None
             return "data:image/png;base64," + base64.b64encode(png(width, height, color, mask)).decode()
         finally:
