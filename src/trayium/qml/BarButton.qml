@@ -9,11 +9,9 @@ Item {
     implicitWidth: 20  // the arrow's ink 6 px in from either edge, as in the pieces beside it
     height: bar.height
     HoverHandler { id: hover }
-    Image {
+    Crisp {
         anchors.centerIn: parent
-        width: 14; height: 14
-        sourceSize: Qt.size(Math.ceil(14 * Screen.devicePixelRatio), Math.ceil(14 * Screen.devicePixelRatio))
-        smooth: true
+        size: 14
         // SVG, so it stays sharp at every scale (QtQuick.Shapes empties when the window gives its memory back)
         source: "data:image/svg+xml;utf8," + encodeURIComponent(
             '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 9 L12 16 L19 9" fill="none" stroke="'

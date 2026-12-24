@@ -1,8 +1,8 @@
 {
   "id": "trayium",
   "name": "Trayium",
-  "version": "0.2.0",
-  "engine": "0.3.3",
+  "version": "0.2.1",
+  "engine": "0.3.4",
   "update": "MuratBicici/Trayium",
   "icon": "icon.png",
   "summary": { "en": "The notification area's icons, for a desktop without the Windows taskbar", "tr": "Windows görev çubuğu olmadan da bildirim alanının simgeleri" },

@@ -76,7 +76,7 @@ Item {
         transformOrigin: root.fromBottom ? Item.Bottom : Item.Top
         radius: 22; border { width: 1; color: root.c.border }
         gradient: Gradient {
-            GradientStop { position: 0; color: Qt.tint(root.c.base, root.faded(root.c.accent, 0.12)) }
+            GradientStop { position: 0; color: Qt.tint(root.c.base, root.faded(root.c.accent, theme.light ? 0.035 : 0.12)) }
             GradientStop { position: 1; color: root.c.base }
         }
         clip: true
@@ -143,9 +143,9 @@ Item {
                         Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                         Behavior on radius { NumberAnimation { duration: 180 } }
                     }
-                    Image {
-                        anchors.centerIn: parent; width: Math.round(root.cell * 0.48); height: width
-                        source: icon.image; fillMode: Image.PreserveAspectFit; smooth: true; mipmap: true
+                    Crisp {
+                        anchors.centerIn: parent; size: Math.round(root.cell * 0.48)
+                        source: icon.image; fillMode: Image.PreserveAspectFit
                         scale: (0.5 + 0.5 * icon.arrived) * (icon.lifted ? 1.25 : mouse.pressed ? 0.86 : icon.hovered ? 1.12 : 1)
                         Behavior on scale { enabled: root.arrival === 1; NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
                     }
@@ -248,14 +248,17 @@ Item {
         width: Math.min(260, measure.implicitWidth) + 24; height: written.implicitHeight + 14; radius: Math.min(height / 2, 14)
         color: root.c.text; opacity: wanted ? 1 : 0
         x: icon ? Math.max(6, Math.min(root.width - width - 6, card.x + grid.x + icon.placeX + root.cell / 2 - width / 2)) : 0
-        y: icon ? card.y + grid.y + icon.placeY + (root.fromBottom ? -height - 1 : root.cell + 1) : 0
+        readonly property real rowTop: icon ? card.y + grid.y + icon.placeY : 0
+        // On the side away from the button; on the other one when the window ends there
+        readonly property bool above: root.fromBottom ? rowTop - height - 1 >= 4 : rowTop + root.cell + 1 + height > root.height - 4
+        y: above ? rowTop - height - 1 : rowTop + root.cell + 1
         Behavior on opacity { NumberAnimation { duration: 140 } }
         Behavior on x { id: slideX; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         Behavior on y { id: slideY; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         Text { id: measure; visible: false; text: nameTag.text; font: written.font; textFormat: Text.PlainText }
         Label {
             id: written
-            anchors.centerIn: parent; width: parent.width - 24; wrapMode: Text.Wrap; maximumLineCount: 4
+            anchors.centerIn: parent; width: parent.width - 24; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight
             text: nameTag.text; font.pixelSize: 12; color: root.c.base; horizontalAlignment: Text.AlignHCenter
         }
     }

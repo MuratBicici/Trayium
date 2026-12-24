@@ -18,6 +18,8 @@ def test_the_card_shows_the_icons_and_asks_before_closing(tmp_path):
         warnings = []
         qInstallMessageHandler(lambda kind, where, text: warnings.append(text))
         from iumkit.theme import Theme
+        import iumkit.outside
+        iumkit.outside.OutsideClicks.start = lambda self: None  # it reads the real mouse: a click on the real screen would close this window
         import trayium.icons
         trayium.icons.WINDOWS = False  # clicks and closing are written down, not done
         from trayium.main import Trayium
