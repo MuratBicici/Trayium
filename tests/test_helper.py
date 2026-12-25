@@ -161,3 +161,24 @@ def test_an_icon_of_two_colours_is_seen():
     assert (picture.width(), picture.height()) == (16, 16)
     assert [picture.pixelColor(x, 8).getRgb() for x in (1, 5, 9)] == [(0, 0, 0, 255), (255, 255, 255, 255), (255, 255, 255, 255)]
     assert picture.pixelColor(13, 8).alpha() == 0
+
+
+def test_showing_ourselves_does_not_show_explorers_taskbar():
+    """A script that hides the first window of the taskbar's class means Explorer's, so that is passed on. Our own appearance is not:
+    Gubernium may be hiding the taskbar in the same moment."""
+    class Windows:
+        done = []  # noqa: RUF012
+
+        def IsWindow(self, _hwnd):
+            return True
+
+        def ShowWindowAsync(self, hwnd, how):
+            self.done.append((hwnd, how))
+
+    holder = helper.Helper()  # opens nothing yet
+    holder.u, holder.taskbar = Windows(), 42
+    holder._handle(7, helper.WM_SHOWWINDOW, 0, 0)
+    assert Windows.done == [(42, 0)]
+    holder._showing = True
+    holder._handle(7, helper.WM_SHOWWINDOW, 1, 0)
+    assert Windows.done == [(42, 0)]

@@ -202,6 +202,7 @@ class Helper:
         self.hwnd = 0
         self.taskbar = 0  # Explorer's window
         self.rival = ""
+        self._showing = False
         self._ticks = 0
         self._write_lock = threading.Lock()
         self.u, self.k, self.g = ctypes.WinDLL("user32", use_last_error=True), ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("gdi32")
@@ -366,8 +367,9 @@ class Helper:
             self.refresh()
             return 0
         if message == WM_SHOWWINDOW and not lparam:
-            # Scripts that hide the taskbar look for a window of this class and show or hide the first one: it is meant for Explorer's
-            if not self.trial:
+            # Scripts that hide the taskbar look for a window of this class and show or hide the first one: it is meant for Explorer's.
+            # But not when we show ourselves: somebody may have hidden Explorer's in the same moment
+            if not self.trial and not self._showing:
                 if not self.taskbar or not u.IsWindow(self.taskbar):
                     self.taskbar = self._find_taskbar()
                 if self.taskbar:
@@ -451,7 +453,9 @@ class Helper:
             u.SetWindowPos(self.hwnd, -1, 0, 0, 0, 0, 0x0013)
             self.taskbar = self._find_taskbar()
             if self.taskbar and u.IsWindowVisible(self.taskbar):
+                self._showing = True
                 u.ShowWindow(self.hwnd, 8)  # SW_SHOWNA, no size: only so that it is "visible" like Explorer's, some programs ask
+                self._showing = False
             self.rival = self._rival()
         u.SetTimer(self.hwnd, 1, TICK, None)
         threading.Thread(target=self._listen, daemon=True, name="input").start()

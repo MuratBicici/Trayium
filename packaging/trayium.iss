@@ -1,6 +1,6 @@
-; iscc /DVersion=0.2.3 packaging\trayium.iss   (after PyInstaller)
+; iscc /DVersion=0.2.4 packaging\trayium.iss   (after PyInstaller)
 #ifndef Version
-  #define Version "0.2.3"
+  #define Version "0.2.4"
 #endif
 
 [Setup]
@@ -83,6 +83,33 @@ begin
   Result := Running;
 end;
 
+procedure RemoveTask();  // the one that starts it with the sign-in (iumkit's autostart.py). Only ours: other users have tasks of their own
+var
+  Service, Folder, Tasks, Task: Variant;
+  Name, Path: String;
+  Index: Integer;
+begin
+  try
+    Service := CreateOleObject('Schedule.Service');
+    Service.Connect();
+    Folder := Service.GetFolder('\');
+    Tasks := Folder.GetTasks(0);
+    for Index := Tasks.Count downto 1 do
+    begin
+      Task := Tasks.Item(Index);
+      Name := Task.Name;
+      if Pos('Trayium-S-1-', Name) = 1 then
+      begin
+        Path := Task.Definition.Actions.Item(1).Path;
+        if CompareText(Path, ExpandConstant('{app}\Trayium.exe')) = 0 then
+          Folder.DeleteTask(Name, 0);
+      end;
+    end;
+  except
+    Log('The sign-in task was not removed: ' + GetExceptionMessage);
+  end;
+end;
+
 procedure CurUninstallStepChanged(Step: TUninstallStep);
 var
   Packs: String;
@@ -92,6 +119,7 @@ begin
   if Step = usPostUninstall then
   begin
     RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', 'Trayium');
+    RemoveTask();
     Packs := ExpandConstant('{localappdata}\ium\packs\trayium');
     if not FileExists(Packs + '\host.txt') then  // with it the module belongs to Corium, which goes on running it
     begin
